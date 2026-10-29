@@ -49,7 +49,8 @@
       </div>
       <trade-links v-if="result" :get-link="makeTradeLink" />
     </div>
-    <div class="layout-column overflow-y-auto overflow-x-hidden">
+    <bulk-price-chart v-if="showChart" :item="item" />
+    <div v-else class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
           <tr class="text-left">
@@ -180,11 +181,14 @@ import OnlineFilter from "./OnlineFilter.vue";
 import TradeLinks from "./TradeLinks.vue";
 import { Host } from "@/web/background/IPC";
 import { useBulkApi } from "./bulk-api";
+import { usePoeninja } from "@/web/background/Prices";
+import { getDetailsId } from "../trends/getDetailsId";
+import BulkPriceChart from "./BulkPriceChart.vue";
 
 const slowdown = artificialSlowdown(900);
 
 export default defineComponent({
-  components: { OnlineFilter, TradeLinks, UiErrorBox },
+  components: { OnlineFilter, TradeLinks, UiErrorBox, BulkPriceChart },
   props: {
     filters: {
       type: Object as PropType<ItemFilters>,
@@ -198,6 +202,7 @@ export default defineComponent({
   setup(props) {
     const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
     const { error, result, search } = useBulkApi();
+    const { findPriceByQuery, xchgRate } = usePoeninja();
 
     const showBrowser = inject<(url: string) => void>("builtin-browser")!;
 
@@ -225,7 +230,88 @@ export default defineComponent({
       return arr;
     });
 
+    type CurrencyTab = "xchgExalted" | "xchgChaos" | "xchgStable";
+
+    // Price of one item in a given tab's currency. Uses the median rather than
+    // the cheapest listing, so a single mispriced offer cannot drag it away.
+    function unitPrice(tab: CurrencyTab): number | undefined {
+      const listings = result.value?.[tab].listed.value?.listed;
+      if (!listings?.length) return undefined;
+      const prices = listings
+        .map((listing) => listing.exchangeAmount / listing.itemAmount)
+        .filter((price) => Number.isFinite(price) && price > 0)
+        .sort((a, b) => a - b);
+      return prices.length ? prices[Math.floor(prices.length / 2)] : undefined;
+    }
+
+    // Range a price reads comfortably in. Outside it another currency is better.
+    const READABLE_MIN = 0.1;
+    const READABLE_MAX = 1000;
+
+    // poe.ninja's Currency Exchange price for this item, in divines.
+    // This is the in-game exchange, which is a different venue from the trade
+    // site listings below, so it is the honest reference for which currency a
+    // price should be read in.
+    function ninjaDivineValue(): number | undefined {
+      const detailsId = getDetailsId(props.item);
+      const entry = detailsId ? findPriceByQuery(detailsId) : null;
+      return entry?.primaryValue;
+    }
+
+    // Preferred: let the Currency Exchange rate decide the tab. `xchgRate` is
+    // how much of the core currency one divine is worth.
+    function pickByNinja(): CurrencyTab | undefined {
+      const inDivines = ninjaDivineValue();
+      const perDivine = xchgRate.value;
+      if (inDivines == null || !perDivine) return undefined;
+      const inCore = inDivines * perDivine;
+      if (!Number.isFinite(inCore) || inCore <= 0) return undefined;
+      return inCore >= READABLE_MIN && inCore <= READABLE_MAX
+        ? useExalts.value
+          ? "xchgExalted"
+          : "xchgChaos"
+        : "xchgStable";
+    }
+
+    // Fallback when poe.ninja has no price: judge from the listings themselves.
+    // Previously the tab was picked by listing COUNT, which could show a 20 ex
+    // item on the chaos tab (as 28) and read as if it were 20 ex. Pick the tab
+    // whose price lands in a readable range instead, core currency first.
+    function pickByPrice(): CurrencyTab | undefined {
+      const core: CurrencyTab = useExalts.value ? "xchgExalted" : "xchgChaos";
+      const order: CurrencyTab[] = [
+        core,
+        "xchgStable",
+        core === "xchgExalted" ? "xchgChaos" : "xchgExalted",
+      ];
+      const candidates = order
+        .map((tab) => ({ tab, price: unitPrice(tab) }))
+        .filter(
+          (c): c is { tab: CurrencyTab; price: number } => c.price !== undefined,
+        );
+      if (!candidates.length) return undefined;
+      return (
+        candidates.find(
+          (c) => c.price >= READABLE_MIN && c.price <= READABLE_MAX,
+        )?.tab ??
+        // Nothing lands in range, so take whichever sits closest to 1.
+        candidates.reduce((a, b) =>
+          Math.abs(Math.log10(a.price)) <= Math.abs(Math.log10(b.price)) ? a : b,
+        ).tab
+      );
+    }
+
     watch(result, () => {
+      if (widget.value.smartCurrency) {
+        // poe.ninja (the in-game Currency Exchange) first, listings second.
+        const picked = pickByNinja() ?? pickByPrice();
+        if (picked) {
+          selectedCurr.value = picked;
+          return;
+        }
+        // No price from either source, fall through to the count-based pick.
+      }
+
       // TODO: If we start having more than just ex & c, this is not scalable
       const stableTotal = result.value?.xchgStable.listed.value?.total;
       const exaltedTotal = result.value?.xchgExalted.listed.value?.total;
@@ -273,6 +359,9 @@ export default defineComponent({
         search(props.item, props.filters);
       },
       showSeller: computed(() => widget.value.showSeller),
+      // Currency listings on the trade site are thin and scattered; the
+      // Currency Exchange trend is the useful thing to show in their place.
+      showChart: computed(() => widget.value.bulkShowChart),
       makeTradeLink,
       openTradeLink() {
         if (widget.value.builtinBrowser && Host.isElectron) {

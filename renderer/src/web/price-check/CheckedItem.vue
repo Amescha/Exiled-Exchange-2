@@ -172,9 +172,11 @@ export default defineComponent({
               item.info.refName === prevItem.info.refName)
               ? prevCurrency
               : undefined,
-          listingType: widget.value.rememberListingType
-            ? prevListingType
-            : undefined,
+          // Start from the configured default unless remembering a previous one.
+          listingType:
+            (widget.value.rememberListingType ? prevListingType : undefined) ??
+            widget.value.defaultListingType,
+          listed: widget.value.defaultListed,
           defaultAllSelected: widget.value.defaultAllSelected,
         });
 

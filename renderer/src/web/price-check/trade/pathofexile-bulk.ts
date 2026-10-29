@@ -13,6 +13,8 @@ import { RateLimiter } from "./RateLimiter";
 import { ItemFilters } from "../filters/interfaces";
 import { ParsedItem } from "@/parser";
 import { Cache } from "./Cache";
+import { AppConfig } from "@/web/Config";
+import type { PriceCheckWidget } from "@/web/overlay/widgets";
 
 interface TradeRequest {
   engine: "new";
@@ -162,7 +164,13 @@ export function createTradeRequest(
         filters.stackSize && !filters.stackSize.disabled
           ? filters.stackSize.value
           : undefined,
-      // fulfillable: null
+      // NOTE: the API switches on this field being PRESENT, not on its value.
+      // `null` turns it on; `undefined` is dropped by JSON.stringify, which
+      // turns it off. There is no `false`.
+      fulfillable: AppConfig<PriceCheckWidget>("price-check")!
+        .bulkFulfillableOnly
+        ? null
+        : undefined,
     },
     sort: { have: "asc" },
   };

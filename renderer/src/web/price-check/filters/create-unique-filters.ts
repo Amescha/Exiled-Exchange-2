@@ -22,6 +22,7 @@ export function createUniquePresets(
       | "available"
       | "onlineleague"
       | undefined;
+    listed?: string | undefined;
     collapseListings: "app" | "api";
     activateStockFilter: boolean;
     searchStatRange: number;

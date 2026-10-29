@@ -31,6 +31,8 @@ interface CreateOptions {
     | "available"
     | "onlineleague"
     | undefined;
+  // "Default listed period" from settings; undefined means any time.
+  listed?: string | undefined;
   collapseListings: "app" | "api";
   activateStockFilter: boolean;
   exact: boolean;
@@ -48,7 +50,7 @@ export function createFilters(
       offline: false,
       onlineInLeague: false,
       listingType: opts.listingType ?? "securable",
-      listed: undefined,
+      listed: opts.listed,
       currency: opts.currency,
       league: opts.league,
       collapseListings: opts.collapseListings,

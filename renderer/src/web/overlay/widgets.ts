@@ -57,6 +57,15 @@ export interface PriceCheckWidget extends Widget {
   coreCurrency: "exalted" | "chaos";
   currencyVolume: "none" | "value" | "item" | "both";
   rememberListingType: boolean;
+  // Values a search starts from. `remember*` takes precedence when enabled.
+  defaultListed: string | undefined;
+  defaultListingType: "any" | "online" | "securable" | "available";
+  // Pick the Currency Exchange tab by price rather than by listing count.
+  smartCurrency: boolean;
+  // Currency Exchange: only ask for listings that can be filled right now.
+  bulkFulfillableOnly: boolean;
+  // Currency: show the poe.ninja price trend in place of the listing table.
+  bulkShowChart: boolean;
   initialDelay: number;
   savedAugments: {
     [key: string]: Array<string | null>;

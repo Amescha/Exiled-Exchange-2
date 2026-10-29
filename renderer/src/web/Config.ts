@@ -157,7 +157,7 @@ export interface Config {
 }
 
 export const defaultConfig = (): Config => ({
-  configVersion: 35,
+  configVersion: 36,
   overlayKey: "Shift + Space",
   overlayBackground: "rgba(129, 139, 149, 0.15)",
   overlayBackgroundClose: true,
@@ -683,6 +683,20 @@ function upgradeConfig(_config: Config): Config {
     config.hideOverlayOnBlur = false;
 
     config.configVersion = 35;
+  }
+
+  if (config.configVersion < 36) {
+    // Search defaults moved into settings, seeded with the previously hardcoded values.
+    const priceCheck = config.widgets.find(
+      (w) => w.wmType === "price-check",
+    ) as widget.PriceCheckWidget;
+    priceCheck.defaultListed = undefined; // any time
+    priceCheck.defaultListingType = "securable";
+    priceCheck.smartCurrency = true;
+    priceCheck.bulkFulfillableOnly = false;
+    priceCheck.bulkShowChart = true;
+
+    config.configVersion = 36;
   }
   /* eslint-enable */
 

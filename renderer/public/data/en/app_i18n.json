@@ -348,7 +348,10 @@
     "likely_price_fixed": "Mostly non-standard currency: ",
     "filter_exalt_divine": "Filter by Exalt/Divine",
     "highest_volume": "Highest volume:",
-    "added_augments": "Added Augment Cost:"
+    "added_augments": "Added Augment Cost:",
+    "ninja_chart": "Currency Exchange · poe.ninja",
+    "ninja_chart_empty": "No poe.ninja price history for this item",
+    "chart_today": "today"
   },
   "settings": {
     "title": "Settings - Exiled Exchange 2",
@@ -439,7 +442,14 @@
     "core_currency": "Primary base currency:",
     "show_volume": "Show Currency Exchange volume per hour:",
     "warn_advanced": "Advanced settings, don't change unless you are experiencing issues",
-    "initial_delay": "Initial clipboard check delay(after copy-item keybind is pressed)"
+    "initial_delay": "Initial clipboard check delay(after copy-item keybind is pressed)",
+    "default_listing_type": "Default listing type",
+    "default_listed": "Default listed period",
+    "smart_currency": "Pick the most meaningful currency automatically",
+    "smart_currency_note": "Chooses the currency tab by whether the price reads sensibly, instead of by how many listings it has.",
+    "bulk_fulfillable": "Currency Exchange: only show listings that can be filled right now",
+    "bulk_show_chart": "Currency: show the price chart instead of listings",
+    "bulk_show_chart_note": "Trade site listings for currency are few and scattered. The poe.ninja Currency Exchange trend is the more useful view."
   },
   "poe2_new": {
     "beta_warning": "This is in BETA for POE2, things will not work always as expected.",
@@ -514,5 +524,9 @@
     "save": "Save",
     "confirm": "Confirm",
     "clear": "Clear Saved"
-  }
+  },
+  "Instant": "Instant",
+  "Instant or Online": "Instant or Online",
+  "Online": "Online",
+  "Offline": "Offline"
 }

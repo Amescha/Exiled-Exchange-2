@@ -116,6 +116,73 @@
       </div>
     </div>
 
+    <div class="mb-4">
+      <div class="flex-1 mb-1">{{ t(":default_listing_type") }}</div>
+      <div class="mb-1 flex flex-wrap">
+        <ui-radio v-model="defaultListingType" value="available" class="mr-4">{{
+          t("Instant or Online")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListingType" value="securable" class="mr-4">{{
+          t("Instant")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListingType" value="online" class="mr-4">{{
+          t("Online")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListingType" value="any" class="mr-4">{{
+          t("online_filter.offline_toggle")
+        }}</ui-radio>
+      </div>
+    </div>
+
+    <div class="mb-4">
+      <div class="flex-1 mb-1">{{ t(":default_listed") }}</div>
+      <div class="mb-1 flex flex-wrap gap-y-1">
+        <ui-radio v-model="defaultListed" :value="undefined" class="mr-4">{{
+          t("online_filter.listed_any_time")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListed" value="1day" class="mr-4">{{
+          t("online_filter.listed_1day")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListed" value="3days" class="mr-4">{{
+          t("online_filter.listed_3days")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListed" value="1week" class="mr-4">{{
+          t("online_filter.listed_1week")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListed" value="2weeks" class="mr-4">{{
+          t("online_filter.listed_2weeks")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListed" value="1month" class="mr-4">{{
+          t("online_filter.listed_1month")
+        }}</ui-radio>
+        <ui-radio v-model="defaultListed" value="2months" class="mr-4">{{
+          t("online_filter.listed_2months")
+        }}</ui-radio>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <ui-checkbox class="mb-1" v-model="smartCurrency">{{
+        t(":smart_currency")
+      }}</ui-checkbox>
+      <div class="mb-4 italic text-gray-500">
+        {{ t(":smart_currency_note") }}
+      </div>
+    </div>
+
+    <ui-checkbox class="mb-4" v-model="bulkFulfillableOnly">{{
+      t(":bulk_fulfillable")
+    }}</ui-checkbox>
+
+    <div class="mb-2">
+      <ui-checkbox class="mb-1" v-model="bulkShowChart">{{
+        t(":bulk_show_chart")
+      }}</ui-checkbox>
+      <div class="mb-4 italic text-gray-500">
+        {{ t(":bulk_show_chart_note") }}
+      </div>
+    </div>
+
     <ui-checkbox class="mb-4" v-model="activateStockFilter">{{
       t(":select_stock")
     }}</ui-checkbox>
@@ -317,6 +384,20 @@ export default defineComponent({
       rememberListingType: configModelValue(
         () => configWidget.value,
         "rememberListingType",
+      ),
+      defaultListingType: configModelValue(
+        () => configWidget.value,
+        "defaultListingType",
+      ),
+      defaultListed: configModelValue(() => configWidget.value, "defaultListed"),
+      smartCurrency: configModelValue(() => configWidget.value, "smartCurrency"),
+      bulkFulfillableOnly: configModelValue(
+        () => configWidget.value,
+        "bulkFulfillableOnly",
+      ),
+      bulkShowChart: configModelValue(
+        () => configWidget.value,
+        "bulkShowChart",
       ),
       coreCurrency: configModelValue(() => configWidget.value, "coreCurrency"),
       currencyVolume: configModelValue(

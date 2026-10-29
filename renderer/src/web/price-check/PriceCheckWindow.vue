@@ -205,6 +205,11 @@ export default defineComponent({
         coreCurrency: "exalted",
         currencyVolume: "both",
         rememberListingType: false,
+        defaultListed: undefined,
+        defaultListingType: "securable",
+        smartCurrency: true,
+        bulkFulfillableOnly: false,
+        bulkShowChart: true,
         initialDelay: 48,
         savedAugments: {},
       };
